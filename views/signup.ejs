@@ -1,0 +1,16 @@
+<%- include("partials/header.ejs") %>
+
+<h2>HitMeUp 😝</h2>
+<h3>Welcome to ma app</h3>
+
+<form action = "/signup" method ="POST">
+    <input type="text" placeholder="What should we call you ?" name = "user" required>
+    <input type="password" placeholder="What shall be your password ?" name = "password" required>
+    <button type="submit">Signup</button>
+</form>
+
+<%if(locals.error){%>
+    <h4> <%= error %> </h4>
+<%}%>
+
+<%- include("partials/footer.ejs") %>

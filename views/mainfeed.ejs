@@ -1,0 +1,26 @@
+<%- include("partials/header.ejs") %>
+
+
+
+<h1>Main Feed</h1>
+<form action="/publicPost" method="POST">
+    <input type="text" placeholder="Enter your title" name="title" required>
+    <input type ="text" placeholder="Body of your post" name="postBody" required>
+    <button type="submit" >Post</button>
+</form>
+
+<form action="/allprivatemessages" method="POST">
+    <button type="submit">Private Messages</button>
+</form>
+
+ <%if(locals.posts){%>
+    <%for(let i = 0;i < posts.rows.length;i++){%>
+        <h4><%= posts.rows[i].title %></h4>
+        <h5><%= posts.rows[i].user_name %></h5>
+        <p><%= posts.rows[i].content %></p>
+    <%}%>
+    <%}%>
+
+
+
+<%- include("partials/footer.ejs") %>

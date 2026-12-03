@@ -1,0 +1,19 @@
+<%- include("partials/header.ejs") %>
+
+<h3><%= receiver %></h3>
+
+<%if(locals.messages){%>
+    <%for(let i = 0;i < messages.length;i++){%>
+        <h5><%= messages[i].senders_name %></h5>
+        <p><%= messages[i].message %></p>
+        <%}%>
+    <%}%>
+
+<form action="/sendmsg" method="post">
+    <input type="hidden" name="receiver" value="<%= receiver %>">
+    <input type="text" placeholder="What do you wanna say" name="message" required>
+    <button type="submit">Send</button>
+</form>
+
+
+<%- include("partials/footer.ejs") %>

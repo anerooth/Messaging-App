@@ -1,0 +1,19 @@
+<%- include("partials/header") %>
+
+<h2>HitMeUp 😝</h2>
+
+<form action = "/login" method ="POST">
+    <input type="text" placeholder="Enter your name ..." name = "user" required>
+    <input type="password" placeholder="Enter your password ..." name = "password" required>
+    <button type="submit">Login</button>
+</form>
+
+<%if(locals.error){%>
+    <h4> <%= error %> </h4>
+<%}%>
+
+<p>If you are a new user </p>
+<form action = "/signup" methode = "GET">
+    <button type="submit">Signup</button>
+</form> 
+

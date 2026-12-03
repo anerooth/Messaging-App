@@ -1,0 +1,24 @@
+<%- include("partials/header.ejs") %>
+<h3>start new chat</h3>
+<form action="/newmsg" method="post">
+    <input type="text" placeholder="Who do you want to send to?" name="reciever" required>
+    <button type="submit">Message</button>
+</form>
+
+<%if(locals.userExist){%>
+    <h3>You have already messaged them dummy</h3>
+<%}%>
+
+<%if(locals.userdontexist){%>
+    <h3>Wrong name dummy</h3>
+<%}%>
+<%if(locals.people){%>
+<% for(let i = 0;i < people.length;i++){%>
+    <h3><%= people[i].other_person %></h3>
+    <form action="/privatemsg" method="GET">
+        <input type="hidden" name="receiver" value="<%= people[i].other_person %>">
+        <button type="submit">Open</button>
+    </form>
+<%}%>
+<%}%>
+<%- include("partials/footer.ejs") %>
