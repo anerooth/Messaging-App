@@ -1,0 +1,17 @@
+linkdin : www.linkedin.com/in/anerooth
+github: https://github.com/anerooth
+
+colour schema :
+ive got two pallets here they are u should combine them:
+
+Pallete 1:       
+#111844        
+#4B5694
+#7288AE
+#EAE0CF
+
+Pallete 2:
+#0D47A1
+#2196F3
+#90CAF9
+#E3F2FD

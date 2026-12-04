@@ -94,10 +94,21 @@ app.get("/mainfeed",requireAuth, async (req,res) => {
    
 })
 
-app.post("/allprivatemessages",requireAuth,async (req,res)=>{
+app.post("/logout",(req,res,next)=>{
+    req.logout(err => err ? next(err):res.redirect("/login"))
+})
+
+
+app.get("/allprivatemessages",requireAuth,async (req,res)=>{
     const person = req.user.name;
+    try{
     const response = await db.query("SELECT DISTINCT CASE WHEN senders_name = $1 THEN receivers_name ELSE senders_name END AS other_person FROM private_messages WHERE $1 IN (senders_name,receivers_name)",[person]);
+
     res.render("allprivatemsgs.ejs",{people:response.rows});
+
+    }catch(err){
+        res.render("error.ejs");
+    }
 })
 
 app.post("/newmsg",requireAuth,async (req,res)=>{
@@ -109,14 +120,21 @@ app.post("/newmsg",requireAuth,async (req,res)=>{
         const exists = response.rows.some((row) => row.other_person === receiver);
 
         if(exists){
-            res.render("allprivatemsgs.ejs",{userExist:"true"})
+            res.render("allprivatemsgs.ejs",{userExist:"true",people:response.rows})
             }
         else{
-        res.render("privatemsg.ejs",{sender:sender,receiver:receiver});
+            const userChecker = await db.query("SELECT * FROM users WHERE name = $1 LIMIT 1",[receiver]);
+            if(userChecker.rowCount === 0){
+                res.render("allprivatemsgs.ejs",{userdontexist:"true",people:response.rows});
+            }
+            else{
+                res.render("privatemsg.ejs",{sender:sender,receiver:receiver});
+            }
         }
     }
     catch(err){
-        res.render("allprivatemsgs.ejs",{userdontexist:"true"});
+        console.log(err);
+        res.render("error.ejs");
     }
     
 })
@@ -131,7 +149,7 @@ app.post("/sendmsg",requireAuth,async (req,res)=>{
     }
     catch(err){
         console.log(err);
-        res.render("allprivatemsgs.ejs",{userdontexist:"true"});
+        res.redirect("/allprivatemessages");
     }
    
 })
@@ -139,8 +157,13 @@ app.post("/sendmsg",requireAuth,async (req,res)=>{
 
 app.get("/privatemsg",requireAuth,async (req,res) => {
     const receiver = req.query.receiver;
+    try{
     const msgs = await db.query("SELECT * FROM private_messages WHERE (senders_name = $1 AND receivers_name = $2) OR (senders_name = $2 AND receivers_name = $1) ORDER BY time ASC,id ASC",[req.user.name,receiver]);
     res.render("privatemsg.ejs",{receiver:receiver,messages:msgs.rows});
+    }catch(err){
+        console.log(err);
+        res.render("error.ejs");
+    }
 })
 
 
@@ -195,18 +218,20 @@ app.post("/signup", async (req,res) => {
                     res.render("signup.ejs",{error:"Inform owner(Anerooth 😎)"});
                 }
                 else{
-                    await db.query(
-                        "INSERT INTO users (name,password) VALUES ($1,$2)",
-                        [name,hash]
-                    );
+                    try{
+                    await db.query("INSERT INTO users (name,password) VALUES ($1,$2)",[name,hash]);
                     console.log(`new user named ${name} added`);
-                    res.render("login.ejs");
+                    req.session.messages = ["Account created, now log in 🤗"];
+                    res.redirect("/login");
+                    }catch(err){
+                        res.render("error.ejs");
+                    }
                 }
             })
         }
     }catch(err){
         console.log(err);
-        res.render("signup.ejs",{error:"Contact owner(Anerooth 😎)"});
+        res.render("error.ejs");
     }
 
 });
@@ -224,6 +249,7 @@ passport.deserializeUser( async (id,done)=> {
    }
 });
 
+app.use((req,res)=>res.status(404).render("error.ejs",{message:"404 not found 😵"}));
 
 app.listen(port,()=>{
     console.log(`Server Up and an running in port: ${port}`);
