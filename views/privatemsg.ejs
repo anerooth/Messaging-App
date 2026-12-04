@@ -1,19 +1,61 @@
-<%- include("partials/header.ejs") %>
+<%
+    const who = locals.receiver || "Chat";
+    const msgs = locals.messages || [];
+    const fmt = (t) => {
+        const d = new Date(t);
+        const time = d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+        if (d.toDateString() === new Date().toDateString()) return time;
+        return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }) + ", " + time;
+    };
+%>
+<%- include("partials/header.ejs", { title: "Chat with " + who, page: "chat", pageClass: "page--stack" }) %>
 
-<h3><%= receiver %></h3>
+<div class="chat-head">
+    <h1><%= who %></h1>
+</div>
 
-<%if(locals.messages){%>
-    <%for(let i = 0;i < messages.length;i++){%>
-        <h5><%= messages[i].senders_name %></h5>
-        <p><%= messages[i].message %></p>
-        <%}%>
-    <%}%>
+<section class="messages" aria-label="Messages with <%= who %>">
 
-<form action="/sendmsg" method="post">
-    <input type="hidden" name="receiver" value="<%= receiver %>">
-    <input type="text" placeholder="What do you wanna say" name="message" required>
-    <button type="submit">Send</button>
-</form>
+    <% if (msgs.length === 0) { %>
+        <div class="empty">
+            <h2>No messages yet</h2>
+            <p>Say hi to <%= who %> below.</p>
+        </div>
+    <% } %>
 
+    <% msgs.forEach(function (m) { %>
+        <% const mine = locals.user && m.senders_name === locals.user.name; %>
+        <div class="msg <%= mine ? 'msg--mine' : 'msg--theirs' %>">
+            <p class="msg-text"><%= m.message %></p>
+            <% if (m.time) { %>
+                <time class="msg-time" datetime="<%= new Date(m.time).toISOString() %>"><%= fmt(m.time) %></time>
+            <% } %>
+        </div>
+    <% }); %>
+
+</section>
+
+<div class="chatbar">
+    <a class="fab" href="/allprivatemessages" aria-label="All messages" title="All messages">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </a>
+
+    <form class="chat-compose" action="/sendmsg" method="POST">
+        <input type="hidden" name="receiver" value="<%= locals.receiver || '' %>">
+        <label class="sr-only" for="message">Message to <%= who %></label>
+        <input id="message" type="text" name="message" placeholder="What do you wanna say" autocomplete="off" required>
+        <button type="submit" class="send-pill" aria-label="Send">
+            Send
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        </button>
+    </form>
+</div>
+
+<script>
+    // open the chat at the newest message
+    window.addEventListener("load", function () {
+        window.scrollTo(0, document.body.scrollHeight);
+    });
+</script>
 
 <%- include("partials/footer.ejs") %>

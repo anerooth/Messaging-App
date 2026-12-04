@@ -1,24 +1,44 @@
-<%- include("partials/header.ejs") %>
-<h3>start new chat</h3>
-<form action="/newmsg" method="post">
-    <input type="text" placeholder="Who do you want to send to?" name="reciever" required>
-    <button type="submit">Message</button>
-</form>
+<%- include("partials/header.ejs", { title: "Messages", page: "messages", pageClass: "page--stack" }) %>
 
-<%if(locals.userExist){%>
-    <h3>You have already messaged them dummy</h3>
-<%}%>
+<%
+    const chats = locals.people || [];
+    const msgIcon = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+%>
 
-<%if(locals.userdontexist){%>
-    <h3>Wrong name dummy</h3>
-<%}%>
-<%if(locals.people){%>
-<% for(let i = 0;i < people.length;i++){%>
-    <h3><%= people[i].other_person %></h3>
-    <form action="/privatemsg" method="GET">
-        <input type="hidden" name="receiver" value="<%= people[i].other_person %>">
-        <button type="submit">Open</button>
+<h1 class="sr-only">Private messages</h1>
+
+<% if (chats.length === 0) { %>
+    <div class="empty">
+        <h2>No chats yet</h2>
+        <p>Type a name below and say hi.</p>
+    </div>
+<% } else { %>
+    <ul class="chat-list" aria-label="Your chats">
+        <% chats.forEach(function (c) { %>
+            <li>
+                <a class="chat-row" href="/privatemsg?receiver=<%= encodeURIComponent(c.other_person) %>" aria-label="Open chat with <%= c.other_person %>">
+                    <span class="chat-name"><%= c.other_person %></span>
+                    <span class="chat-go"><%- msgIcon %></span>
+                </a>
+            </li>
+        <% }); %>
+    </ul>
+<% } %>
+
+<section class="newchat" aria-label="Start a new chat">
+    <% if (locals.userExist) { %>
+        <p class="form-message form-message--error" role="alert">You already have a chat with them, dummy. Open it from the list.</p>
+    <% } %>
+
+    <% if (locals.userdontexist) { %>
+        <p class="form-message form-message--error" role="alert">Wrong name, dummy. Nobody here goes by that.</p>
+    <% } %>
+
+    <form class="newchat-row" action="/newmsg" method="POST">
+        <label class="sr-only" for="reciever">Who do you want to message</label>
+        <input id="reciever" type="text" name="reciever" placeholder="Who do you want to send to?" autocomplete="off" required>
+        <button type="submit" class="newchat-btn" aria-label="Start chat" title="Start chat"><%- msgIcon %></button>
     </form>
-<%}%>
-<%}%>
+</section>
+
 <%- include("partials/footer.ejs") %>

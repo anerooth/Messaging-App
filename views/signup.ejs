@@ -1,16 +1,24 @@
-<%- include("partials/header.ejs") %>
+<%- include("partials/header.ejs", { title: "Signup" }) %>
 
-<h2>HitMeUp 😝</h2>
-<h3>Welcome to ma app</h3>
+<section class="auth-card">
+    <h1>Signup</h1>
+    <p class="auth-sub">Welcome to ma app</p>
 
-<form action = "/signup" method ="POST">
-    <input type="text" placeholder="What should we call you ?" name = "user" required>
-    <input type="password" placeholder="What shall be your password ?" name = "password" required>
-    <button type="submit">Signup</button>
-</form>
+    <form action="/signup" method="POST" class="form">
+        <label class="sr-only" for="user">Username</label>
+        <input id="user" type="text" name="user" placeholder="Who should we call you ?" autocomplete="username" required>
 
-<%if(locals.error){%>
-    <h4> <%= error %> </h4>
-<%}%>
+        <label class="sr-only" for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="What shall be your password ?" autocomplete="new-password" required>
 
-<%- include("partials/footer.ejs") %>
+        <button type="submit" class="btn btn-primary">Signup</button>
+    </form>
+
+    <% if (locals.error) { %>
+        <p class="form-message form-message--error" role="alert"><%= error %></p>
+    <% } %>
+
+    <p class="auth-switch">Already one of us? <a href="/login">Login</a></p>
+</section>
+
+<%- include("partials/footer.ejs") %

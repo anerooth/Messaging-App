@@ -168,9 +168,11 @@ app.get("/privatemsg",requireAuth,async (req,res) => {
 
 
 app.get(["/login","/"], (req,res) => {
+    const success = req.session.success;
+    delete req.session.success;
     const messages = req.session.messages || [];
     req.session.messages = [];
-    res.render("login.ejs",{error:messages[messages.length -1]});
+    res.render("login.ejs",{error:messages[messages.length -1],success});
 })
 
 app.post("/login", 
@@ -221,7 +223,7 @@ app.post("/signup", async (req,res) => {
                     try{
                     await db.query("INSERT INTO users (name,password) VALUES ($1,$2)",[name,hash]);
                     console.log(`new user named ${name} added`);
-                    req.session.messages = ["Account created, now log in 🤗"];
+                    req.session.success = "Account created, now log in 🤗";
                     res.redirect("/login");
                     }catch(err){
                         res.render("error.ejs");

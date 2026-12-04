@@ -1,19 +1,28 @@
-<%- include("partials/header") %>
+<%- include("partials/header.ejs", { title: "Login" }) %>
 
-<h2>HitMeUp 😝</h2>
+<section class="auth-card">
+    <h1>Login</h1>
+    <p class="auth-sub">Welcome back, we missed you</p>
 
-<form action = "/login" method ="POST">
-    <input type="text" placeholder="Enter your name ..." name = "user" required>
-    <input type="password" placeholder="Enter your password ..." name = "password" required>
-    <button type="submit">Login</button>
-</form>
+    <form action="/login" method="POST" class="form">
+        <label class="sr-only" for="user">Username</label>
+        <input id="user" type="text" name="user" placeholder="Enter your name ..." autocomplete="username" required>
 
-<%if(locals.error){%>
-    <h4> <%= error %> </h4>
-<%}%>
+        <label class="sr-only" for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="Enter your password ..." autocomplete="current-password" required>
 
-<p>If you are a new user </p>
-<form action = "/signup" methode = "GET">
-    <button type="submit">Signup</button>
-</form> 
+        <button type="submit" class="btn btn-primary">Login</button>
+    </form>
 
+    <% if (locals.success) { %>
+        <p class="form-message form-message--success" role="status"><%= success %></p>
+    <% } %>
+
+    <% if (locals.error) { %>
+        <p class="form-message form-message--error" role="alert"><%= error %></p>
+    <% } %>
+
+    <p class="auth-switch">If you are a new user, <a href="/signup">Signup</a></p>
+</section>
+
+<%- include("partials/footer.ejs") %>

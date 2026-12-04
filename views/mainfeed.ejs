@@ -1,26 +1,57 @@
-<%- include("partials/header.ejs") %>
+<%- include("partials/header.ejs", { title: "Feed", page: "feed", pageClass: "page--stack" }) %>
 
+<%
+    const rows = locals.posts ? posts.rows : [];
+    const fmt = (t) => new Date(t).toLocaleString("en-GB", {
+        day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"
+    });
+%>
 
+<h1 class="sr-only">Main feed</h1>
 
-<h1>Main Feed</h1>
-<form action="/publicPost" method="POST">
-    <input type="text" placeholder="Enter your title" name="title" required>
-    <input type ="text" placeholder="Body of your post" name="postBody" required>
-    <button type="submit" >Post</button>
-</form>
+<section class="feed" aria-label="Public posts">
 
-<form action="/allprivatemessages" method="GET">
-    <button type="submit">Private Messages</button>
-</form>
+    <% if (rows.length === 0) { %>
+        <div class="empty">
+            <h2>Nothing here yet</h2>
+            <p>Write the first post below and get the feed moving.</p>
+        </div>
+    <% } %>
 
- <%if(locals.posts){%>
-    <%for(let i = 0;i < posts.rows.length;i++){%>
-        <h4><%= posts.rows[i].title %></h4>
-        <h5><%= posts.rows[i].user_name %></h5>
-        <p><%= posts.rows[i].content %></p>
-    <%}%>
-    <%}%>
+    <% rows.forEach(function (p) { %>
+        <article class="post <%= locals.user && locals.user.name === p.user_name ? 'post--mine' : '' %>">
+            <div class="post-meta">
+                <span class="post-author"><%= p.user_name %></span>
+                <% if (p.time) { %>
+                    <time class="post-time" datetime="<%= new Date(p.time).toISOString() %>"><%= fmt(p.time) %></time>
+                <% } %>
+            </div>
+            <div class="post-body">
+                <h2 class="post-title"><%= p.title %></h2>
+                <p class="post-text"><%= p.content %></p>
+            </div>
+        </article>
+    <% }); %>
 
+</section>
 
+<div class="composer-row">
+    <form class="composer" action="/publicPost" method="POST">
+        <label class="sr-only" for="title">Post title</label>
+        <input id="title" type="text" name="title" placeholder="Enter title" maxlength="100" autocomplete="off" required>
+
+        <div class="composer-body">
+            <label class="sr-only" for="postBody">Post body</label>
+            <textarea id="postBody" name="postBody" placeholder="Body of post" rows="2" required></textarea>
+            <button type="submit" class="send-btn" aria-label="Post" title="Post">
+                <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            </button>
+        </div>
+    </form>
+
+    <a class="fab" href="/allprivatemessages" aria-label="Private messages" title="Private messages">
+        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    </a>
+</div>
 
 <%- include("partials/footer.ejs") %>
