@@ -10,7 +10,7 @@ import env from "dotenv";
 const app = express();
 const port = 3000;
 env.config();
-const SaltRounds = process.env.salt_rounds;
+const SaltRounds = 10;
 
 
 app.use(express.static("public"));
