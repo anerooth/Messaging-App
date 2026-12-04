@@ -37,7 +37,7 @@
 
 <div class="chatbar">
     <a class="fab" href="/allprivatemessages" aria-label="All messages" title="All messages">
-        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <%- include("partials/icon.ejs", { name: "chat", size: 36 }) %>
     </a>
 
     <form class="chat-compose" action="/sendmsg" method="POST">
@@ -45,8 +45,8 @@
         <label class="sr-only" for="message">Message to <%= who %></label>
         <input id="message" type="text" name="message" placeholder="What do you wanna say" autocomplete="off" required>
         <button type="submit" class="send-pill" aria-label="Send">
-            Send
-            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+            <span class="send-label">Send</span>
+            <%- include("partials/icon.ejs", { name: "send", size: 24 }) %>
         </button>
     </form>
 </div>

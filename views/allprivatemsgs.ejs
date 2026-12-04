@@ -1,9 +1,6 @@
 <%- include("partials/header.ejs", { title: "Messages", page: "messages", pageClass: "page--stack" }) %>
 
-<%
-    const chats = locals.people || [];
-    const msgIcon = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
-%>
+<% const chats = locals.people || []; %>
 
 <h1 class="sr-only">Private messages</h1>
 
@@ -18,7 +15,7 @@
             <li>
                 <a class="chat-row" href="/privatemsg?receiver=<%= encodeURIComponent(c.other_person) %>" aria-label="Open chat with <%= c.other_person %>">
                     <span class="chat-name"><%= c.other_person %></span>
-                    <span class="chat-go"><%- msgIcon %></span>
+                    <span class="chat-go"><%- include("partials/icon.ejs", { name: "chat", size: 24 }) %></span>
                 </a>
             </li>
         <% }); %>
@@ -37,7 +34,9 @@
     <form class="newchat-row" action="/newmsg" method="POST">
         <label class="sr-only" for="reciever">Who do you want to message</label>
         <input id="reciever" type="text" name="reciever" placeholder="Who do you want to send to?" autocomplete="off" required>
-        <button type="submit" class="newchat-btn" aria-label="Start chat" title="Start chat"><%- msgIcon %></button>
+        <button type="submit" class="newchat-btn" aria-label="Start chat" title="Start chat">
+            <%- include("partials/icon.ejs", { name: "chat", size: 24 }) %>
+        </button>
     </form>
 </section>
 

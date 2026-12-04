@@ -1,24 +1,28 @@
 <%- include("partials/header.ejs", { title: "Signup" }) %>
 
-<section class="auth-card">
-    <h1>Signup</h1>
-    <p class="auth-sub">Welcome to ma app</p>
+<section class="window">
+    <%- include("partials/titlebar.ejs", { label: "signup.exe" }) %>
 
-    <form action="/signup" method="POST" class="form">
-        <label class="sr-only" for="user">Username</label>
-        <input id="user" type="text" name="user" placeholder="Who should we call you ?" autocomplete="username" required>
+    <div class="window-body">
+        <h1 class="window-title">Signup</h1>
+        <p class="note">Welcome to ma app</p>
 
-        <label class="sr-only" for="password">Password</label>
-        <input id="password" type="password" name="password" placeholder="What shall be your password ?" autocomplete="new-password" required>
+        <form action="/signup" method="POST" class="form">
+            <label class="sr-only" for="user">Username</label>
+            <input id="user" type="text" name="user" placeholder="Who should we call you ?" autocomplete="username" required>
 
-        <button type="submit" class="btn btn-primary">Signup</button>
-    </form>
+            <label class="sr-only" for="password">Password</label>
+            <input id="password" type="password" name="password" placeholder="What shall be your password ?" autocomplete="new-password" required>
 
-    <% if (locals.error) { %>
-        <p class="form-message form-message--error" role="alert"><%= error %></p>
-    <% } %>
+            <button type="submit" class="btn">Signup</button>
+        </form>
 
-    <p class="auth-switch">Already one of us? <a href="/login">Login</a></p>
+        <% if (locals.error) { %>
+            <p class="form-message form-message--error" role="alert"><%= error %></p>
+        <% } %>
+
+        <p class="credit">Already one of us? <a href="/login">Login</a></p>
+    </div>
 </section>
 
-<%- include("partials/footer.ejs") %
+<%- include("partials/footer.ejs") %>
